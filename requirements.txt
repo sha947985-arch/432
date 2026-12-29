@@ -6,3 +6,5 @@ imageio
 imageio-ffmpeg
 pyaudiowpatch
 psutil
+pywin32
+pycryptodome
