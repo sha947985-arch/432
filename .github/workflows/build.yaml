@@ -21,29 +21,14 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install pyinstaller
-          pip install requests Pillow
-
-      - name: Create version file
-        run: |
-          echo "VSVersionInfo(
-          ffi=FixedFileInfo(filevers=(1,0,0,0), prodvers=(1,0,0,0)),
-          kids=[StringFileInfo([StringTable('040904B0', [
-            StringStruct('CompanyName','Microsoft'),
-            StringStruct('FileDescription','OneDrive Sync'),
-            StringStruct('FileVersion','1.0.0.0'),
-            StringStruct('InternalName','OneDriveSync'),
-            StringStruct('OriginalFilename','OneDriveSync.exe'),
-            StringStruct('ProductName','OneDrive'),
-            StringStruct('ProductVersion','1.0.0.0')
-          ])]), VarFileInfo([VarStruct('Translation',[1033,1200])])]
-          )" > version.txt
+          pip install psutil requests Pillow
 
       - name: Build EXE
-        run: pyinstaller --onedir --noconsole --name "OneDriveSync" --version-file version.txt monitor.py
+        run: pyinstaller --onefile --noconsole --name "monitor" monitor.py
 
-      - name: Upload Folder as artifact
+      - name: Upload EXE as artifact
         uses: actions/upload-artifact@v4
         with:
           name: build-exe
-          path: dist/OneDriveSync/
+          path: dist/monitor.exe
           retention-days: 7
