@@ -4,3 +4,5 @@ mss
 numpy
 imageio
 imageio-ffmpeg
+pyaudiowpatch
+psutil
