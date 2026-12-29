@@ -1,3 +1,6 @@
-psutil
 requests
 Pillow
+mss
+numpy
+imageio
+imageio-ffmpeg
