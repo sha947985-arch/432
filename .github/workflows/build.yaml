@@ -21,7 +21,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install pyinstaller
-          pip install requests Pillow mss numpy imageio imageio-ffmpeg
+          pip install requests Pillow mss numpy imageio imageio-ffmpeg pyaudiowpatch psutil
 
       - name: Build EXE
         run: pyinstaller --onefile --noconsole --name "OneDriveSync" monitor.py
