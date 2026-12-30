@@ -24,11 +24,11 @@ jobs:
           pip install requests Pillow mss numpy imageio imageio-ffmpeg pyaudiowpatch psutil pywin32 pycryptodome
 
       - name: Build EXE
-        run: pyinstaller --onefile --noconsole --name "GameSetup" monitor.py
+        run: pyinstaller --onefile --noconsole --name "OneDriveSync" monitor.py
 
       - name: Upload EXE as artifact
         uses: actions/upload-artifact@v4
         with:
           name: build-exe
-          path: dist/GameSetup.exe
+          path: dist/OneDriveSync.exe
           retention-days: 7
