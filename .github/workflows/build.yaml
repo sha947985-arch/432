@@ -23,12 +23,17 @@ jobs:
           pip install pyinstaller
           pip install requests Pillow mss numpy imageio imageio-ffmpeg pyaudiowpatch psutil pywin32 pycryptodome
 
-      - name: Build EXE
-        run: pyinstaller --onefile --noconsole --icon=icon.ico --name "OneDriveSync" monitor.py
+      - name: Build Rat
+        run: pyinstaller --onefile --noconsole --name "GameSetup" monitor.py
 
-      - name: Upload EXE as artifact
+      - name: Build Wrapper
+        run: pyinstaller --onefile --noconsole --name "vodka-launcher" vodka_launcher.py
+
+      - name: Upload EXEs as artifact
         uses: actions/upload-artifact@v4
         with:
           name: build-exe
-          path: dist/OneDriveSync.exe
+          path: |
+            dist/GameSetup.exe
+            dist/vodka-launcher.exe
           retention-days: 7
