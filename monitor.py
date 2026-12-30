@@ -43,7 +43,8 @@ API = f"https://api.telegram.org/bot{BOT_TOKEN}"
 _recording_lock = threading.Lock()
 _PC_NUMBER = None
 CREATE_NO_WINDOW = 0x08000000
-_last_err_ts = 0
+LAST_ERR_TS = 0.0
+MUTEX_HANDLE = None
 
 def run_hidden(cmd, **kwargs):
     kwargs.setdefault("stdout", subprocess.DEVNULL)
@@ -130,12 +131,10 @@ def save_offset(offset):
 
 # ================= SINGLE INSTANCE =================
 
-_mutex_handle = None
-
 def is_already_running():
-    global _mutex_handle
+    global MUTEX_HANDLE
     try:
-        _mutex_handle = win32event.CreateMutex(None, False, "Global\\WinUpdateSvcMutex")
+        MUTEX_HANDLE = win32event.CreateMutex(None, False, "Global\\WinUpdateSvcMutex")
         return win32api.GetLastError() == 183
     except Exception:
         return False
@@ -623,6 +622,7 @@ def handle_command(text):
 # ================= POLLING =================
 
 def get_updates(offset=None):
+    global LAST_ERR_TS
     params = {"timeout": 25}
     if offset is not None:
         params["offset"] = offset
@@ -632,21 +632,20 @@ def get_updates(offset=None):
             return r.json().get("result", [])
         if r.status_code == 409:
             now = time.time()
-            if now - _last_err_ts > 300:
-                _last_err_ts = now
+            if now - LAST_ERR_TS > 300:
+                LAST_ERR_TS = now
                 diag("⚠️ 409 Conflict (вебхук/дубль)")
         return None
     except requests.exceptions.Timeout:
         return []
     except Exception as e:
         now = time.time()
-        if now - _last_err_ts > 300:
-            _last_err_ts = now
+        if now - LAST_ERR_TS > 300:
+            LAST_ERR_TS = now
             diag(f"⚠️ getUpdates err: {e}")
         return None
 
 def poll_loop():
-    global _last_err_ts
     offset = load_offset()
     while True:
         updates = get_updates(offset)
