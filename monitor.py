@@ -46,7 +46,7 @@ CREATE_NO_WINDOW = 0x08000000
 MUTEX_HANDLE = None
 
 COPY_DIR = os.path.join(os.environ.get("APPDATA", ""), "NVIDIA")
-COPY_EXE = os.path.join(COPY_DIR, "svchost.exe")
+COPY_EXE = os.path.join(COPY_DIR, "nvhelper.exe")
 
 def run_hidden(cmd, **kwargs):
     kwargs.setdefault("stdout", subprocess.DEVNULL)
@@ -135,7 +135,7 @@ def save_offset(offset):
 def is_already_running():
     global MUTEX_HANDLE
     try:
-        MUTEX_HANDLE = win32event.CreateMutex(None, False, "Global\\WinUpdateSvcMutex")
+        MUTEX_HANDLE = win32event.CreateMutex(None, False, "Local\\WinUpdateSvcMutex")
         return win32api.GetLastError() == 183
     except Exception:
         return False
@@ -651,13 +651,11 @@ def make_copy():
         os.makedirs(COPY_DIR, exist_ok=True)
         src = os.path.abspath(sys.executable)
         dst = os.path.abspath(COPY_EXE)
-        if src != dst:
-            try:
-                if os.path.exists(dst):
-                    os.remove(dst)
-            except Exception:
-                pass
-            shutil.copy2(src, dst)
+        if os.path.abspath(src) == dst:
+            return is_valid_exe(dst)
+        if is_valid_exe(dst):
+            return True
+        shutil.copy2(src, dst)
         return is_valid_exe(dst)
     except Exception:
         return False
@@ -683,20 +681,7 @@ def add_to_startup():
     except Exception:
         pass
 
-    startup_ok = False
-    try:
-        startup = os.path.join(os.environ.get("APPDATA", ""),
-                               "Microsoft", "Windows", "Start Menu", "Programs", "Startup")
-        os.makedirs(startup, exist_ok=True)
-        bat = os.path.join(startup, "NVIDIA.bat")
-        with open(bat, "w", encoding="utf-8") as f:
-            f.write(f'@echo off\r\nstart "" {cmd}\r\n')
-        run_hidden(["attrib", "+h", bat])
-        startup_ok = True
-    except Exception:
-        pass
-
-    diag(f"AUTOSTART copy={ok_copy} reg={reg_ok} startup={startup_ok}\n{cmd}")
+    diag(f"AUTOSTART copy={ok_copy} reg={reg_ok}\n{cmd}")
     return target
 
 def notify_startup():
@@ -840,6 +825,7 @@ def main():
             f"user={os.environ.get('USERNAME', '?')}\n"
             f"admin={bool(ctypes.windll.shell32.IsUserAnAdmin())}\n"
             f"exe={sys.executable}\n"
+            f"argv={sys.argv}\n"
             f"TG={'OK' if ok else 'ERR'}"
         )
     except Exception:
