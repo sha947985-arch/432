@@ -29,8 +29,8 @@ import win32security
 from Crypto.Cipher import AES
 from PIL import ImageGrab
 
-BOT_TOKEN = "8865847420:AAEMkiEeZ1j_2oBJBiyfVPW_1WKFMhI3Hco"
-CHANNEL_ID = "-1004391078050"
+BOT_TOKEN = "123"
+CHANNEL_ID = "123"
 ALLOWED_USER = None
 GS_DURATION = 10
 GS_FPS = 10
